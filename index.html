@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>Soup Point – Family Business</title>
+<style>
+:root{--bg:#f5f5f4;--card:#fff;--ink:#171717;--muted:#737373;--gold:#b88735;--line:#e7e5e4;--green:#16834a;--red:#c2413b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#171717;color:#fff;padding:18px 16px;border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:5}
+header small{color:#d6c09a;letter-spacing:2px;font-weight:700}header h1{font-size:22px;margin:5px 0}header p{margin:0;color:#ddd;font-size:12px}
+main{max-width:980px;margin:auto;padding:14px;display:grid;gap:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px #00000008}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:9px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6d3d1;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:65px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 14px;background:#171717;color:#fff;font-weight:700;font:inherit;cursor:pointer}
+button.gold{background:var(--gold);color:#171717}button.light{background:#f1f0ee;color:#222}button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.5}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#fafaf9;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:22px;margin-top:4px}
+.green{color:var(--green)}.red{color:var(--red)}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:2px}
+.tabs button{white-space:nowrap;background:#e7e5e4;color:#333;padding:9px 12px;font-size:13px}
+.tabs button.active{background:#171717;color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item small{display:block;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:11px}
+.hidden{display:none!important}.hint{color:var(--muted);font-size:12px;line-height:1.5}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#f5f5f4;color:#555;font-size:11px}
+#notice{padding:10px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:12px}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <small>FAMILY BUSINESS TRACKER</small>
+  <h1>SOUP POINT</h1>
+  <p>Admin dashboard • Soup sales desk • Expenses • Profit</p>
+</header>
+<main>
+<section class="card wide" id="loginCard">
+  <h2>Sign in</h2>
+  <div id="notice">Firebase cloud sign-in is ready. Use the email and password created in Firebase Authentication. Admin and staff data sync through Firestore.</div>
+  <div class="row">
+    <div><label>Email</label><input id="email" type="email" placeholder="your@email.com" autocomplete="username"></div>
+    <div><label>Password</label><input id="password" type="password" placeholder="Password" autocomplete="current-password"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="signInBtn" class="gold">Sign in with Firebase</button>
+    <button id="demoAdmin" class="light">Open local Admin</button>
+    <button id="demoStaff" class="light">Open local Staff</button>
+  </div>
+  <p class="hint">Cloud mode syncs data between devices. Local Demo mode stores data only on this device.</p>
+</section>
+
+<section class="card wide hidden" id="appCard">
+  <div class="row">
+    <div><h2 id="welcome">Dashboard</h2><span class="pill" id="modePill">OFFLINE</span></div>
+    <button class="light" id="logoutBtn" style="flex:0 0 auto">Sign out</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="sales">Soup Sales</button>
+    <button data-tab="daily" class="adminOnly">Daily Cash & Expenses</button>
+    <button data-tab="menus" class="adminOnly">Manage Items</button>
+    <button data-tab="history" class="adminOnly">History</button>
+    <button data-tab="backup" class="adminOnly">Backup</button>
+  </div>
+</section>
+
+<section class="card wide hidden panel" id="dashboardPanel">
+  <h2>Business summary</h2>
+  <div class="stats">
+    <div class="stat"><span>Today's sales / cash</span><strong id="todaySales">₹0</strong></div>
+    <div class="stat"><span>Today's expenses</span><strong id="todayExpenses">₹0</strong></div>
+    <div class="stat"><span>Today's profit</span><strong id="todayProfit">₹0</strong></div>
+    <div class="stat"><span>Total accumulated profit</span><strong class="green" id="totalProfit">₹0</strong></div>
+  </div>
+  <div class="stats" style="margin-top:10px">
+    <div class="stat"><span>Days recorded</span><strong id="daysCount">0</strong></div>
+    <div class="stat"><span>Total soup cups</span><strong id="totalCups">0</strong></div>
+    <div class="stat"><span>Total soup revenue</span><strong id="totalSoupRevenue">₹0</strong></div>
+    <div class="stat"><span>Data status</span><strong id="syncStatus" style="font-size:15px">Local</strong></div>
+  </div>
+  <p class="hint">Accumulated profit = all recorded daily sales/cash + soup sales − all recorded expenses. Enter each day's figures once to avoid double counting.</p>
+</section>
+
+<section class="card hidden panel" id="salesPanel">
+  <h2>Soup Sales Entry – 200 ml cups</h2>
+  <label>Sales date</label><input id="saleDate" type="date">
+  <label>Staff name</label><input id="staffName" placeholder="Staff name">
+  <div id="saleLines"></div>
+  <button class="gold" id="saveSales" style="width:100%;margin-top:12px">SAVE SOUP SALES</button>
+  <p class="hint">Enter cups sold for each active soup item. Revenue is calculated using the selling price set by Admin.</p>
+  <h3>Today's soup sales</h3><div id="todaySoupList"></div>
+</section>
+
+<section class="card hidden panel" id="dailyPanel">
+  <h2>Daily Cash & Expenses</h2>
+  <label>Date</label><input id="dailyDate" type="date">
+  <label>Entered by</label><input id="enteredBy" placeholder="Family member name">
+  <label>Daily sales / cash (₹)</label><input id="cashSales" type="number" min="0" step="0.01" placeholder="0">
+  <h3>Expenses</h3>
+  <div class="row">
+    <div><label>Expense item</label><select id="expenseSelect"><option value="">Select expense item</option></select></div>
+    <div><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+    <button id="addExpense" class="light" style="flex:0 0 auto;align-self:end">+ Add</button>
+  </div>
+  <div id="expenseDraft"></div>
+  <label>Notes (optional)</label><textarea id="dailyNotes" placeholder="Optional notes"></textarea>
+  <button class="gold" id="saveDaily" style="width:100%;margin-top:12px">SAVE DAILY ENTRY</button>
+</section>
+
+<section class="card hidden panel adminOnly" id="menusPanel">
+  <h2>Manage Soup Items</h2>
+  <p class="hint">Add, edit, activate or remove soup items. New items will appear in the sales entry screen.</p>
+  <label>Soup item name</label><input id="soupName" placeholder="e.g. Chicken Soup">
+  <div class="row">
+    <div><label>Selling price (₹)</label><input id="soupPrice" type="number" min="0" step="0.01" placeholder="50"></div>
+    <div><label>Cost price (₹) – optional</label><input id="soupCost" type="number" min="0" step="0.01" placeholder="0"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="saveSoupItem" class="gold">ADD SOUP ITEM</button><button id="cancelSoupEdit" class="light hidden">Cancel edit</button></div>
+  <div id="soupMenu"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <h2>Manage Expense Items</h2>
+  <div class="row"><input id="newExpenseName" placeholder="e.g. Chicken, vegetables, gas"><button id="addExpenseMenu" class="gold" style="flex:0 0 auto">Add</button></div>
+  <div id="expenseMenu"></div>
+</section>
+
+<section class="card wide hidden panel" id="historyPanel">
+  <h2>Daily & Soup Sales History</h2>
+  <div id="historyList"></div>
+</section>
+
+<section class="card wide hidden panel adminOnly" id="backupPanel">
+  <h2>Backup & family sharing</h2>
+  <p class="hint">Download a backup file regularly. Import it to restore data. Cloud mode syncs between devices; backups are an extra safety copy.</p>
+  <div class="row"><button id="exportBtn" class="gold">Download backup</button><label class="light" style="padding:11px;border-radius:10px;text-align:center">Import backup<input id="importFile" type="file" accept="application/json" style="display:none"></label></div>
+</section>
+</main>
+
+<script type="module">
+// Firebase Web App configuration for SOUP POINT FAMILY.
+const firebaseConfig = {
+  apiKey: "AIzaSyDMoJb_GdcVs9Zdn01oJNdfeTnJ55gJF6I",
+  authDomain: "soup-point-family.firebaseapp.com",
+  projectId: "soup-point-family",
+  storageBucket: "soup-point-family.firebasestorage.app",
+  messagingSenderId: "825237082354",
+  appId: "1:825237082354:web:6e0c8b85faea294aaa806b",
+  measurementId: "G-KTLDQNXVM1"
+};
+const cloudConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId);
+let auth=null, db=null, cloudUser=null, cloudReady=false;
+if(cloudConfigured){
+  try{
+    const [{initializeApp},{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut},
+      {getFirestore,doc,getDoc,collection,addDoc,setDoc,getDocs,onSnapshot,deleteDoc,serverTimestamp}]
+      = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+      ]);
+    const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+    window.__fb={signInWithEmailAndPassword,onAuthStateChanged,signOut,doc,getDoc,collection,addDoc,setDoc,getDocs,onSnapshot,deleteDoc,serverTimestamp};
+    cloudReady=true;
+  }catch(e){console.error(e);notice("Firebase could not initialize. Check internet connection and Firebase Web App settings.");}
+}
+const $=id=>document.getElementById(id), money=n=>"₹"+(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const blank=()=>({soupItems:[],expenseItems:[],sales:[],daily:[]});
+let data=JSON.parse(localStorage.getItem("soupPointData")||"null")||blank();
+let role="admin", userEmail="Local Admin", editingSoup=null, expenseDraft=[], activeTab="dashboard", unsubs=[];
+const saveLocal=()=>localStorage.setItem("soupPointData",JSON.stringify(data));
+function notice(msg){$("notice").textContent=msg}
+function showApp(r,email,mode){role=r;userEmail=email;$("loginCard").classList.add("hidden");$("appCard").classList.remove("hidden");$("welcome").textContent=(r==="admin"?"Admin Dashboard":"Sales Staff")+" · "+email;$("modePill").textContent=mode;$("syncStatus").textContent=mode;document.querySelectorAll(".adminOnly").forEach(el=>el.classList.toggle("hidden",r!=="admin"));document.querySelectorAll("#tabs button").forEach(b=>{if(b.dataset.tab==="menus"||b.dataset.tab==="backup")b.classList.toggle("hidden",r!=="admin")});goTab(r==="admin"?"dashboard":"sales");render();}
+function goTab(t){activeTab=t;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$(t+"Panel").classList.remove("hidden");render();}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)goTab(b.dataset.tab)});
+function totals(){const ds=data.daily.reduce((s,x)=>s+(+x.sales||0),0),de=data.daily.reduce((s,x)=>s+(+x.expenses.reduce((a,b)=>a+(+b.amount||0),0)),0);const soup=data.sales.reduce((s,x)=>s+(+x.revenue||0),0);const allSales=ds+soup,allExp=de;return {ds,de,soup,allSales,allExp,profit:allSales-allExp};}
+function render(){
+ const t=totals(),day=data.daily.filter(x=>x.date===today()),todaySales=day.reduce((s,x)=>s+(+x.sales||0),0)+data.sales.filter(x=>x.date===today()).reduce((s,x)=>s+(+x.revenue||0),0),todayExp=day.reduce((s,x)=>s+x.expenses.reduce((a,b)=>a+(+b.amount||0),0),0);
+ $("todaySales").textContent=money(todaySales);$("todayExpenses").textContent=money(todayExp);$("todayProfit").textContent=money(todaySales-todayExp);$("totalProfit").textContent=money(t.profit);$("daysCount").textContent=data.daily.length;$("totalCups").textContent=data.sales.reduce((s,x)=>s+(+x.cups||0),0);$("totalSoupRevenue").textContent=money(t.soup);
+ $("saleDate").value ||= today();$("dailyDate").value ||= today();
+ $("saleLines").innerHTML=data.soupItems.filter(x=>x.active!==false).map(x=>`<div class="row" style="margin:9px 0"><div><b>${esc(x.name)}</b><small class="hint"> · ${money(x.price)} / cup</small></div><div style="max-width:110px"><input type="number" min="0" step="1" data-cups="${esc(x.id)}" placeholder="Cups"></div></div>`).join("")||'<p class="hint">Admin: add soup items in Manage Items first.</p>';
+ const todays=data.sales.filter(x=>x.date===today());$("todaySoupList").innerHTML=todays.length?todays.map(x=>`<div class="item"><div>${esc(x.item)}<small>${x.cups} cups · ${x.staff||"Staff"}</small></div><b>${money(x.revenue)}</b></div>`).join(""):"<p class=hint>No soup sales entered today.</p>";
+ $("expenseSelect").innerHTML='<option value="">Select expense item</option>'+data.expenseItems.map(x=>`<option>${esc(x)}</option>`).join("");
+ $("expenseDraft").innerHTML=expenseDraft.map((x,i)=>`<div class=item><div>${esc(x.name)}<small>${money(x.amount)}</small></div><button class=danger data-remove-draft="${i}">Remove</button></div>`).join("")+`<p><b>Total expenses: ${money(expenseDraft.reduce((s,x)=>s+(+x.amount||0),0))}</b></p>`;
+ $("soupMenu").innerHTML=data.soupItems.map(x=>`<div class=item><div><b>${esc(x.name)}</b><small>Selling ${money(x.price)} · Cost ${money(x.cost)} · ${x.active===false?"Inactive":"Active"}</small></div><div class=row style="flex:0 0 auto"><button class=light data-edit-soup="${x.id}">Edit</button><button class=light data-toggle-soup="${x.id}">${x.active===false?"Activate":"Pause"}</button></div></div>`).join("")||'<p class=hint>No soup items yet.</p>';
+ $("expenseMenu").innerHTML=data.expenseItems.map(x=>`<div class=item><span>${esc(x)}</span><button class=danger data-del-expense="${esc(x)}">Remove</button></div>`).join("")||'<p class=hint>No expense items added.</p>';
+ const rows=[...data.daily.map(x=>({date:x.date,type:"Daily cash & expenses",name:x.by||"",sales:+x.sales||0,expenses:x.expenses.reduce((s,e)=>s+(+e.amount||0),0),profit:(+x.sales||0)-x.expenses.reduce((s,e)=>s+(+e.amount||0),0),notes:x.notes||""})),...data.sales.map(x=>({date:x.date,type:"Soup sale",name:x.item+" · "+x.cups+" cups",sales:+x.revenue||0,expenses:0,profit:+x.revenue||0,notes:x.staff||""}))].sort((a,b)=>b.date.localeCompare(a.date));
+ $("historyList").innerHTML=rows.length?`<table><thead><tr><th>Date</th><th>Type / details</th><th>Sales</th><th>Expense</th><th>Profit</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.date}</td><td>${esc(x.type)}<br><small>${esc(x.name)}</small></td><td>${money(x.sales)}</td><td>${money(x.expenses)}</td><td>${money(x.profit)}</td></tr>`).join("")}</tbody></table>`:"<p class=hint>No entries yet.</p>";
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function persist(){saveLocal();render();}
+async function cloudPut(col,id,obj){
+  if(!cloudUser||!db)return;
+  try{await window.__fb.setDoc(window.__fb.doc(db,col,id),obj);}
+  catch(e){alert("Cloud save failed: "+e.message+"\nYour entry is still saved on this device.");}
+}
+function safeDocId(v){return btoa(unescape(encodeURIComponent(v))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function watchCloud(){
+  if(!cloudUser||!db)return;
+  const f=window.__fb;
+  const cols=role==="admin"?["soupItems","expenseItems","dailyEntries","soupSales"]:["soupItems","expenseItems","soupSales"];
+  for(const col of cols){
+    const key=({soupItems:"soupItems",expenseItems:"expenseItems",dailyEntries:"daily",soupSales:"sales"})[col];
+    const unsub=f.onSnapshot(f.collection(db,col),snap=>{
+      if(col==="expenseItems")data[key]=snap.docs.map(d=>d.data().name);
+      else data[key]=snap.docs.map(d=>({id:d.id,...d.data()}));
+      saveLocal();render();
+    },err=>{console.error("Sync listener",col,err);notice("Cloud sync error: "+err.message)});
+    unsubs.push(unsub);
+  }
+}
+$("demoAdmin").onclick=()=>showApp("admin","Local Admin","LOCAL ONLY");
+$("demoStaff").onclick=()=>showApp("staff","Local Staff","LOCAL ONLY");
+$("signInBtn").onclick=async()=>{
+  if(!cloudReady){notice("Firebase setup failed. Check internet connection and Firebase settings.");return;}
+  try{
+    const cred=await window.__fb.signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+    const snap=await window.__fb.getDoc(window.__fb.doc(db,"users",cred.user.uid));
+    if(!snap.exists()||snap.data().active!==true)throw new Error("User profile not found or inactive. Check Firestore users document ID and active=true.");
+    if(!["admin","staff"].includes(snap.data().role))throw new Error("Role must be admin or staff in Firestore.");
+    cloudUser=cred.user;showApp(snap.data().role,cred.user.email,"CLOUD");await loadCloud();
+  }catch(e){notice("Sign-in failed: "+e.message)}
+};
+async function loadCloud(){
+  const f=window.__fb;
+  const cols=role==="admin"?["soupItems","expenseItems","dailyEntries","soupSales"]:["soupItems","expenseItems","soupSales"];
+  for(const c of cols){
+    const snap=await f.getDocs(f.collection(db,c));
+    if(c==="soupItems")data.soupItems=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(c==="expenseItems")data.expenseItems=snap.docs.map(d=>d.data().name);
+    if(c==="dailyEntries")data.daily=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(c==="soupSales")data.sales=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }
+  persist();watchCloud();
+}
+$("logoutBtn").onclick=async()=>{unsubs.forEach(u=>u());unsubs=[];if(auth&&cloudReady)await window.__fb.signOut(auth);cloudUser=null;$("appCard").classList.add("hidden");$("loginCard").classList.remove("hidden")};
+$("addExpense").onclick=()=>{const name=$("expenseSelect").value,amount=+$("expenseAmount").value;if(!name||amount<=0)return alert("Select an expense item and enter amount.");expenseDraft.push({name,amount});$("expenseAmount").value="";render()};
+$("expenseDraft").onclick=e=>{const b=e.target.closest("[data-remove-draft]");if(b){expenseDraft.splice(+b.dataset.removeDraft,1);render()}};
+$("saveDaily").onclick=async()=>{
+  if(role!=="admin")return alert("Admin only.");
+  const sales=+$("cashSales").value;if(sales<0)return;
+  const entry={id:crypto.randomUUID(),date:$("dailyDate").value||today(),by:$("enteredBy").value,sales,expenses:expenseDraft,notes:$("dailyNotes").value,createdAt:new Date().toISOString()};
+  data.daily.push(entry);if(cloudUser)await cloudPut("dailyEntries",entry.id,{date:entry.date,by:entry.by,sales:entry.sales,expenses:entry.expenses,notes:entry.notes,createdAt:entry.createdAt});
+  expenseDraft=[];$("cashSales").value="";$("dailyNotes").value="";persist();alert(cloudUser?"Daily entry saved and synced.":"Daily entry saved on this device.");
+};
+$("saveSales").onclick=async()=>{
+  let count=0;const inputs=[...document.querySelectorAll("[data-cups]")];
+  for(const inp of inputs){const cups=+inp.value;if(cups>0){const item=data.soupItems.find(x=>x.id===inp.dataset.cups);if(item){const sale={id:crypto.randomUUID(),date:$("saleDate").value||today(),item:item.name,itemId:item.id,cups,price:+item.price,revenue:cups*(+item.price),staff:$("staffName").value,createdAt:new Date().toISOString()};data.sales.push(sale);if(cloudUser)await cloudPut("soupSales",sale.id,{date:sale.date,item:sale.item,itemId:sale.itemId,cups:sale.cups,price:sale.price,revenue:sale.revenue,staff:sale.staff,createdAt:sale.createdAt});count++;inp.value="";}}}
+  if(!count)return alert("Enter cups sold for at least one soup.");persist();alert(cloudUser?"Soup sales saved and synced.":"Soup sales saved on this device.");
+};
+$("saveSoupItem").onclick=async()=>{
+  if(role!=="admin")return;const name=$("soupName").value.trim(),price=+$("soupPrice").value,cost=+$("soupCost").value;
+  if(!name||price<=0)return alert("Enter soup name and selling price.");
+  if(editingSoup){const x=data.soupItems.find(x=>x.id===editingSoup);Object.assign(x,{name,price,cost});if(cloudUser)await cloudPut("soupItems",x.id,{name,price,cost,active:x.active!==false});editingSoup=null;$("cancelSoupEdit").classList.add("hidden");$("saveSoupItem").textContent="ADD SOUP ITEM"}
+  else{const item={id:crypto.randomUUID(),name,price,cost,active:true};data.soupItems.push(item);if(cloudUser)await cloudPut("soupItems",item.id,{name,price,cost,active:true});}
+  $("soupName").value=$("soupPrice").value=$("soupCost").value="";persist();
+};
+$("cancelSoupEdit").onclick=()=>{editingSoup=null;$("soupName").value=$("soupPrice").value=$("soupCost").value="";$("cancelSoupEdit").classList.add("hidden");$("saveSoupItem").textContent="ADD SOUP ITEM"};
+$("soupMenu").onclick=async e=>{const edit=e.target.closest("[data-edit-soup]"),toggle=e.target.closest("[data-toggle-soup]");if(edit){const x=data.soupItems.find(x=>x.id===edit.dataset.editSoup);editingSoup=x.id;$("soupName").value=x.name;$("soupPrice").value=x.price;$("soupCost").value=x.cost;$("cancelSoupEdit").classList.remove("hidden");$("saveSoupItem").textContent="UPDATE SOUP ITEM"}if(toggle){const x=data.soupItems.find(x=>x.id===toggle.dataset.toggleSoup);x.active=x.active===false;if(cloudUser)await cloudPut("soupItems",x.id,{name:x.name,price:x.price,cost:x.cost,active:x.active});persist()}};
+$("addExpenseMenu").onclick=async()=>{if(role!=="admin")return;const v=$("newExpenseName").value.trim();if(v&&!data.expenseItems.includes(v)){data.expenseItems.push(v);if(cloudUser)await cloudPut("expenseItems",safeDocId(v),{name:v});$("newExpenseName").value="";persist()}};
+$("expenseMenu").onclick=async e=>{const b=e.target.closest("[data-del-expense]");if(b){data.expenseItems=data.expenseItems.filter(x=>x!==b.dataset.delExpense);if(cloudUser)try{await window.__fb.deleteDoc(window.__fb.doc(db,"expenseItems",safeDocId(b.dataset.delExpense)))}catch(err){alert("Cloud delete failed: "+err.message)}persist()}};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="soup-point-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href)};
+$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const d=j.data||j;if(!Array.isArray(d.daily)||!Array.isArray(d.sales))throw new Error("Invalid backup");if(confirm("Replace current local data with this backup?")){data={...blank(),...d};persist();alert("Backup imported.")}}catch(err){alert("Could not import: "+err.message)}e.target.value=""};
+if(cloudReady){window.__fb.onAuthStateChanged(auth,async u=>{if(!u)return;try{const s=await window.__fb.getDoc(window.__fb.doc(db,"users",u.uid));if(s.exists()&&s.data().active){cloudUser=u;showApp(s.data().role,u.email,"CLOUD");await loadCloud()}}catch(e){console.error(e)}})}
+render();
+</script>
+</body></html>
